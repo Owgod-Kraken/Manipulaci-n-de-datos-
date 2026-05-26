@@ -112,7 +112,7 @@ export default function Analytics() {
     { id: 'stats', label: 'Estadística', icon: FiActivity },
   ]
 
-  const filteredPreview = preview ? {
+  const filteredPreview = preview?.data ? {
     ...preview,
     data: preview.data.filter(row => {
       const carreraIdx = preview.columns.findIndex(c => c.toLowerCase().includes('carrera'))

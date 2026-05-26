@@ -65,8 +65,10 @@ def dashboard():
     })
 
 
+# Initialize DB and load default dataset on import (for gunicorn/Render)
+init_db()
+load_default_dataset()
+
 if __name__ == "__main__":
-    init_db()
-    load_default_dataset()
     port = int(os.environ.get("PORT", 5000))
     app.run(host="0.0.0.0", port=port, debug=True)

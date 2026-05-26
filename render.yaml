@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: datamining-itp-api
+    runtime: python
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        value: postgresql://neondb_owner:npg_nc0DQ3wJOMGL@ep-quiet-darkness-apiten8d-pooler.c-7.us-east-1.aws.neon.tech/neondb?sslmode=require
+      - key: PYTHON_VERSION
+        value: "3.11.0"

@@ -195,3 +195,139 @@ def generate_pdf_report(df, filename="reporte.pdf", title="DataMining ITP - Repo
 
     doc.build(elements)
     return filepath
+
+
+def generate_quality_pdf_report(df, analysis, filename="reporte_calidad.pdf"):
+    filepath = os.path.join(REPORTS_DIR, filename)
+    doc = SimpleDocTemplate(filepath, pagesize=landscape(letter))
+    elements = []
+    styles = getSampleStyleSheet()
+
+    title_style = ParagraphStyle(
+        "QualityTitle",
+        parent=styles["Title"],
+        fontSize=22,
+        spaceAfter=20,
+        alignment=TA_CENTER,
+        textColor=colors.HexColor("#1a237e"),
+    )
+    elements.append(Paragraph("Reporte de Calidad de Datos", title_style))
+    elements.append(Spacer(1, 0.2 * inch))
+
+    subtitle_style = ParagraphStyle(
+        "QualitySubtitle",
+        parent=styles["Normal"],
+        fontSize=12,
+        alignment=TA_CENTER,
+        textColor=colors.gray,
+    )
+    elements.append(Paragraph("DataMining ITP - Data Quality Center", subtitle_style))
+    elements.append(Spacer(1, 0.4 * inch))
+
+    header_style = ParagraphStyle(
+        "QualityHeader",
+        parent=styles["Heading2"],
+        textColor=colors.HexColor("#1a237e"),
+    )
+
+    score = analysis["score"]
+    level = analysis["level"]
+    score_color = colors.HexColor(level["color"])
+
+    score_data = [
+        ["Data Quality Score", f"{score}%"],
+        ["Nivel", level["label"]],
+        ["Total de Errores", str(analysis["total_errors"])],
+    ]
+    score_table = Table(score_data, colWidths=[3 * inch, 3 * inch])
+    score_table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#1a237e")),
+            ("TEXTCOLOR", (0, 0), (0, -1), colors.white),
+            ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 12),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("BACKGROUND", (1, 0), (1, 0), colors.HexColor("#e8eaf6")),
+            ("TEXTCOLOR", (1, 0), (1, 0), score_color),
+            ("FONTNAME", (1, 0), (1, 0), "Helvetica-Bold"),
+            ("BACKGROUND", (1, 1), (1, -1), colors.HexColor("#f5f5f5")),
+        ])
+    )
+    elements.append(score_table)
+    elements.append(Spacer(1, 0.4 * inch))
+
+    summary = analysis["summary"]
+    elements.append(Paragraph("Resumen de Errores", header_style))
+    elements.append(Spacer(1, 0.2 * inch))
+
+    summary_data = [
+        ["Tipo", "Cantidad"],
+        ["Valores Nulos", str(summary["null_count"])],
+        ["Registros Duplicados", str(summary["duplicate_count"])],
+        ["Valores Atípicos", str(summary["outlier_count"])],
+        ["Tipos Incorrectos", str(summary["type_issues"])],
+        ["Inconsistencias", str(summary["inconsistency_count"])],
+        ["Columnas Vacías", str(summary["empty_column_count"])],
+    ]
+    summary_table = Table(summary_data, colWidths=[3 * inch, 3 * inch])
+    summary_table.setStyle(
+        TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#e8eaf6")]),
+        ])
+    )
+    elements.append(summary_table)
+    elements.append(Spacer(1, 0.4 * inch))
+
+    if analysis["error_table"]:
+        elements.append(PageBreak())
+        elements.append(Paragraph("Tabla de Errores Detectados", header_style))
+        elements.append(Spacer(1, 0.2 * inch))
+
+        err_data = [["Tipo", "Columna", "Registro", "Descripción"]]
+        for err in analysis["error_table"][:30]:
+            desc = str(err["description"])
+            if len(desc) > 50:
+                desc = desc[:47] + "..."
+            err_data.append([
+                err["type"],
+                str(err["column"])[:20],
+                str(err["row"]),
+                desc,
+            ])
+        err_table = Table(err_data, colWidths=[1.5 * inch, 1.5 * inch, 1 * inch, 4 * inch])
+        err_table.setStyle(
+            TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#1a237e")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#e8eaf6")]),
+            ])
+        )
+        elements.append(err_table)
+
+    elements.append(PageBreak())
+    elements.append(Paragraph("Recomendaciones", header_style))
+    elements.append(Spacer(1, 0.2 * inch))
+
+    rec_style = ParagraphStyle(
+        "RecStyle",
+        parent=styles["Normal"],
+        fontSize=10,
+        spaceAfter=10,
+        leftIndent=20,
+        textColor=colors.HexColor("#333333"),
+    )
+    for i, rec in enumerate(analysis["recommendations"], 1):
+        elements.append(Paragraph(f"{i}. {rec}", rec_style))
+
+    doc.build(elements)
+    return filepath

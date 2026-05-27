@@ -8,6 +8,7 @@ import Upload from './pages/Upload'
 import Analytics from './pages/Analytics'
 import Mining from './pages/Mining'
 import Reports from './pages/Reports'
+import DataQuality from './pages/DataQuality'
 import Layout from './components/Layout'
 
 function ProtectedRoute({ children }) {
@@ -28,6 +29,7 @@ function App() {
             <Route path="upload" element={<Upload />} />
             <Route path="analytics" element={<Analytics />} />
             <Route path="mining" element={<Mining />} />
+            <Route path="quality" element={<DataQuality />} />
             <Route path="reports" element={<Reports />} />
           </Route>
           <Route path="*" element={<Navigate to="/" />} />

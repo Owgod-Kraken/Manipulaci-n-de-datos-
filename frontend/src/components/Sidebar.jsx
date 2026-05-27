@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   FiHome, FiUpload, FiBarChart2, FiCpu, FiFileText,
-  FiLogOut, FiDatabase, FiChevronLeft, FiChevronRight
+  FiLogOut, FiDatabase, FiChevronLeft, FiChevronRight, FiShield
 } from 'react-icons/fi'
 
 const menuItems = [
@@ -9,6 +9,7 @@ const menuItems = [
   { path: '/app/upload', icon: FiUpload, label: 'Gestión de Archivos' },
   { path: '/app/analytics', icon: FiBarChart2, label: 'Análisis de Datos' },
   { path: '/app/mining', icon: FiCpu, label: 'Minería de Datos' },
+  { path: '/app/quality', icon: FiShield, label: 'Calidad de Datos' },
   { path: '/app/reports', icon: FiFileText, label: 'Reportes' },
 ]
 
